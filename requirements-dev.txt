@@ -1,0 +1,7 @@
+# Tools for the recorded demo and the pitch deck (not needed to run Pramaan)
+-r requirements.txt
+playwright==1.55.0
+imageio-ffmpeg==0.6.0
+python-pptx==1.0.2
+# demo narration: Microsoft online neural voice (sends the narration text to Microsoft)
+edge-tts==7.4.2

@@ -1,0 +1,58 @@
+# Pramaan runtime settings. Environment variables override the llm block:
+#   PRAMAAN_LLM_PROVIDER=none|bedrock   AWS_REGION   PRAMAAN_LLM_BUDGET_USD   AWS_PROFILE
+data_dir: data
+
+llm:
+  provider: none            # none = fully deterministic offline extraction; bedrock = Claude on Amazon Bedrock
+  region: ap-south-1
+  models:
+    extract: anthropic.claude-sonnet-5-5
+    ocr: anthropic.claude-sonnet-5-5
+    narrative: anthropic.claude-opus-5-5
+  effort:
+    extract: medium
+    ocr: low
+    narrative: low
+  max_pages_per_call: 14
+  max_tokens: 16000
+  budget_usd: 25            # hard stop for this deployment; the team budget is USD 100 for everything
+  # USD per million tokens [input, output]. Anthropic list prices; replace with the Bedrock price page values.
+  price_per_mtok:
+    anthropic.claude-sonnet-5-5: [2.0, 10.0]
+    anthropic.claude-opus-5-5: [4.0, 20.0]
+    anthropic.claude-haiku-5-5: [0.10, 0.50]
+
+extraction:
+  confidence_threshold: 0.80   # below this a value is raised as LOW_CONFIDENCE
+  ocr_min_chars: 40            # a page with less extractable text than this (and an image) needs OCR
+
+market_data:
+  staleness_hours: 24          # snapshots older than this relative to the case as-of time are STALE
+
+# Source hierarchy from the UC2 problem statement (rank 1 = highest).
+source_hierarchy:
+  RHP: 1
+  EXCHANGE_FILING: 2
+  ISSUER_AD: 2
+  LM_FILING: 2
+  ANCHOR_FILING: 3
+  POLICY: 4
+  CME_SUMMARY: 4
+  RATING_RATIONALE: 5
+  PUBLIC_SNAPSHOT: 5
+  PREVIOUS_NOTE: 6
+  TEMPLATE: 9
+
+# Document types that are never used as factual evidence.
+non_evidence_types: [PREVIOUS_NOTE, TEMPLATE]
+# Document types whose values change over time and must carry a retrieval timestamp.
+snapshot_types: [EXCHANGE_FILING, PUBLIC_SNAPSHOT]
+
+# Prototype users. Role decides actions; clearance decides which confidentiality levels are visible unmasked.
+users:
+  analyst_1:  {name: "DCM Analyst",      role: maker,    clearance: CONFIDENTIAL}
+  reviewer_1: {name: "DCM Reviewer",     role: checker,  clearance: CONFIDENTIAL}
+  policy_admin: {name: "Policy Owner",   role: policy,   clearance: CONFIDENTIAL}
+  viewer_1:   {name: "Read-only Viewer", role: viewer,   clearance: PUBLIC}
+
+confidentiality_levels: [PUBLIC, INTERNAL, CONFIDENTIAL]

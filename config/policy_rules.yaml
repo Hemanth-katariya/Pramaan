@@ -1,0 +1,105 @@
+# Investment Policy rules, expressed as versioned, human-approved configuration.
+# The seven mandatory checks come from the UC2 problem statement. Clause numbers below refer to
+# the SYNTHETIC policy extract in samples/; when the real (scanned) policy extract is ingested,
+# update clause / clause_quote and bump the version. Until a version is approved (UI or CLI),
+# Pramaan withholds any automated conclusion.
+
+policy:
+  id: IPO-EQUITY-POLICY
+  version: SYNTH-2026.1
+  title: Investment Policy extract - Equity / IPO investments
+  source_doc_type: POLICY
+  initial_status: DRAFT
+
+scenarios:
+  # Price-dependent checks are evaluated at both ends of the price band.
+  price: [low, high]
+  # Allotment is unknown at application time: 1.0 is the worst case; others are illustrative.
+  allotment: [1.0, 0.5]
+
+rules:
+  - id: R1_RATING
+    title: Issuer rating of BBB- (Stable) or better
+    clause: "5.1(a)"
+    clause_quote: "rated BBB- with a Stable outlook or above"
+    kind: rating_min
+    field: issuer_rating
+    threshold: "BBB-"
+    allowed_outlooks: [Stable, Positive]
+
+  - id: R2_MCAP
+    title: Post-issue market capitalisation of at least Rs 2,000 crore
+    clause: "5.1(b)"
+    clause_quote: "post-issue market capitalisation of not less than"
+    kind: min
+    metric: post_issue_mcap
+    threshold: 20000000000
+    unit: inr
+
+  - id: R3_PROFIT
+    title: Profitable in each of the preceding three financial years
+    clause: "5.1(c)"
+    clause_quote: "profitability for the preceding three years"
+    kind: profitable_years
+    years: 3
+    bases: [pat, pbt]
+    ambiguity: "The policy does not define the profit measure (PAT or PBT) or the basis (consolidated or standalone). Evaluated on every available measure; disagreement goes to manual review."
+
+  - id: R4_FREE_FLOAT
+    title: Post-issue free float of at least 10%
+    clause: "5.1(d)"
+    clause_quote: "post-issue free float of at least"
+    kind: min
+    metric: post_issue_free_float
+    threshold: 0.10
+    unit: pct
+
+  - id: R5_BANK_HOLDING
+    title: Bank holding below 1% of post-issue capital
+    clause: "5.2(a)"
+    clause_quote: "less than 1% of the post-issue paid-up equity capital"
+    kind: max_exclusive
+    metric: bank_holding_pct
+    threshold: 0.01
+    unit: pct
+
+  - id: R6_INDUSTRY_GROUP
+    title: Industry/group IPO allotments not above Rs 50 crore
+    clause: "5.2(b)"
+    clause_quote: "shall not exceed Rs 50 crore"
+    kind: max
+    metric: industry_group_exposure_post
+    threshold: 500000000
+    unit: inr
+    interpretation: "Read as: existing IPO allotments in the same industry/group plus this allotment must not exceed Rs 50 crore."
+
+  - id: R7_STOP_LOSS
+    title: Stop-loss at 5% below acquisition price
+    clause: "6.1"
+    clause_quote: "falls 5% below the acquisition price"
+    kind: stop_loss
+    pct: 0.05
+
+  - id: L1_ISSUER_LIMIT
+    title: Single-issuer equity limit
+    clause: "5.3(a)"
+    clause_quote: "single issuer"
+    kind: limit
+    metric: issuer_exposure_post
+    limit_field: issuer_limit
+
+  - id: L2_ANNUAL_IPO_LIMIT
+    title: Annual IPO investment limit
+    clause: "5.3(b)"
+    clause_quote: "aggregate IPO investments in a financial year"
+    kind: limit
+    metric: annual_ipo_post
+    limit_field: annual_ipo_limit
+
+  - id: L3_CME_LIMIT
+    title: Overall capital market exposure limit
+    clause: "5.3(c)"
+    clause_quote: "overall capital market exposure"
+    kind: limit
+    metric: cme_post
+    limit_field: cme_limit

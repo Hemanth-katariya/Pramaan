@@ -1,0 +1,226 @@
+# Formula registry. One expression per metric drives BOTH the exact Decimal calculation
+# and the live Excel formula, so the two cannot drift apart.
+#
+# Expression language: + - * / ** ( ), numbers, and these names:
+#   field ids             (periodic fields need a period selector)
+#   metric ids            (other metrics; dependencies resolve automatically)
+#   price, allotment      (scenario variables: price band low/high x allotment scenarios)
+#   fy_span               (number of years between the first and latest full-year periods)
+# Period selectors: x[t] (current period), x[t-1] (previous), x[latest] (latest full year), x[first].
+# Functions: rounddown(x, m) = largest multiple of m not above x; min(a,b); max(a,b).
+# check_against: compare the computed value with a reported field; a difference beyond the
+#   reported figure's rounding precision is raised as an exception.
+
+metrics:
+  # ---------------- Financial analysis (per period) ----------------
+  - id: revenue_growth
+    label: Revenue growth (YoY)
+    group: financial
+    per_period: true
+    expr: "(revenue_from_operations[t] - revenue_from_operations[t-1]) / revenue_from_operations[t-1]"
+    unit: pct
+  - id: ebitda_growth
+    label: EBITDA growth (YoY)
+    group: financial
+    per_period: true
+    expr: "(ebitda[t] - ebitda[t-1]) / ebitda[t-1]"
+    unit: pct
+  - id: pat_growth
+    label: PAT growth (YoY)
+    group: financial
+    per_period: true
+    expr: "(pat[t] - pat[t-1]) / pat[t-1]"
+    unit: pct
+  - id: ebitda_margin
+    label: EBITDA margin
+    group: financial
+    per_period: true
+    expr: "ebitda[t] / revenue_from_operations[t]"
+    unit: pct
+  - id: pat_margin
+    label: PAT margin (on total income)
+    group: financial
+    per_period: true
+    expr: "pat[t] / total_income[t]"
+    unit: pct
+  - id: debt_equity
+    label: Debt to equity
+    group: financial
+    per_period: true
+    expr: "total_borrowings[t] / net_worth[t]"
+    unit: ratio
+  - id: net_debt
+    label: Net debt
+    group: financial
+    per_period: true
+    expr: "total_borrowings[t] - cash_and_equivalents[t]"
+    unit: inr
+  - id: ronw_computed
+    label: Return on net worth (computed)
+    group: financial
+    per_period: true
+    expr: "pat[t] / net_worth[t]"
+    unit: pct
+    check_against: ronw_reported
+  - id: total_income_check
+    label: Revenue + other income
+    group: validation
+    per_period: true
+    expr: "revenue_from_operations[t] + other_income[t]"
+    unit: inr
+    check_against: total_income
+  - id: balance_sheet_check
+    label: Net worth + total liabilities
+    group: validation
+    per_period: true
+    expr: "net_worth[t] + total_liabilities[t]"
+    unit: inr
+    check_against: total_assets
+  - id: nav_computed
+    label: Net worth / pre-issue shares
+    group: validation
+    per_period: true
+    expr: "net_worth[t] / pre_issue_shares"
+    unit: inr_per_share
+    check_against: nav_per_share
+  - id: revenue_cagr
+    label: Revenue CAGR (first to latest full year)
+    group: financial
+    expr: "(revenue_from_operations[latest] / revenue_from_operations[first]) ** (1 / fy_span) - 1"
+    unit: pct
+
+  # ---------------- Issue structure ----------------
+  - id: objects_check
+    label: Objects total vs fresh issue
+    group: validation
+    expr: "objects_total"
+    unit: inr
+    check_against: fresh_issue_amount
+  - id: net_offer_split
+    label: QIB + NII + retail portions
+    group: validation
+    expr: "qib_portion_pct + nii_portion_pct + retail_portion_pct"
+    unit: pct
+  - id: fresh_issue_shares
+    label: Fresh issue shares
+    group: issue
+    expr: "rounddown(fresh_issue_amount / price, 1)"
+    unit: shares
+    note: "Rounded down to whole shares; the RHP's final rounding convention is confirmed at pricing."
+  - id: offer_shares
+    label: Total offer shares
+    group: issue
+    expr: "fresh_issue_shares + ofs_shares"
+    unit: shares
+  - id: post_issue_shares
+    label: Post-issue equity shares
+    group: issue
+    expr: "pre_issue_shares + fresh_issue_shares"
+    unit: shares
+  - id: post_issue_mcap
+    label: Post-issue market capitalisation
+    group: valuation
+    expr: "post_issue_shares * price"
+    unit: inr
+  - id: total_issue_size
+    label: Total issue size
+    group: issue
+    expr: "fresh_issue_amount + ofs_shares * price"
+    unit: inr
+  - id: promoter_post_holding
+    label: Promoter holding post-issue
+    group: issue
+    expr: "(promoter_pre_issue_shares - promoter_ofs_shares) / post_issue_shares"
+    unit: pct
+  - id: post_issue_free_float
+    label: Post-issue free float (public shareholding)
+    group: issue
+    expr: "1 - promoter_post_holding"
+    unit: pct
+
+  # ---------------- Valuation ----------------
+  - id: pe_ratio
+    label: P/E (latest full-year diluted EPS)
+    group: valuation
+    expr: "price / eps_diluted[latest]"
+    unit: ratio
+  - id: pb_ratio
+    label: P/B (latest full-year NAV)
+    group: valuation
+    expr: "price / nav_per_share[latest]"
+    unit: ratio
+  - id: ev_ebitda
+    label: EV / EBITDA (post-issue mcap, latest full year)
+    group: valuation
+    expr: "(post_issue_mcap + total_borrowings[latest] - cash_and_equivalents[latest]) / ebitda[latest]"
+    unit: ratio
+  - id: mcap_revenue
+    label: Market cap / revenue
+    group: valuation
+    expr: "post_issue_mcap / revenue_from_operations[latest]"
+    unit: ratio
+  - id: pe_vs_industry
+    label: P/E premium (discount) to industry average
+    group: valuation
+    expr: "pe_ratio / industry_pe_average - 1"
+    unit: pct
+
+  # ---------------- Anchor ----------------
+  - id: anchor_amount_check
+    label: Anchor shares x anchor price
+    group: validation
+    expr: "anchor_shares_allotted * anchor_price"
+    unit: inr
+    check_against: anchor_amount
+  - id: anchor_pct_of_offer
+    label: Anchor allocation as % of offer
+    group: anchor
+    expr: "anchor_shares_allotted / offer_shares"
+    unit: pct
+  - id: anchor_mf_share
+    label: Mutual fund share of anchor book
+    group: anchor
+    expr: "anchor_mf_shares / anchor_shares_allotted"
+    unit: pct
+
+  # ---------------- Bank application, exposure and limits ----------------
+  - id: bank_shares_applied
+    label: Shares applied for (whole lots at cap price)
+    group: exposure
+    expr: "rounddown(proposed_application_amount / (price_band_high * min_bid_lot), 1) * min_bid_lot"
+    unit: shares
+  - id: bank_shares_allotted
+    label: Shares allotted (allotment scenario)
+    group: exposure
+    expr: "rounddown(bank_shares_applied * allotment, 1)"
+    unit: shares
+  - id: bank_investment_amount
+    label: Investment amount at issue price
+    group: exposure
+    expr: "bank_shares_allotted * price"
+    unit: inr
+  - id: bank_holding_pct
+    label: Bank holding of post-issue capital
+    group: exposure
+    expr: "bank_shares_allotted / post_issue_shares"
+    unit: pct
+  - id: industry_group_exposure_post
+    label: Industry/group IPO allotments after this issue
+    group: exposure
+    expr: "industry_group_exposure + bank_investment_amount"
+    unit: inr
+  - id: issuer_exposure_post
+    label: Issuer exposure after this issue
+    group: exposure
+    expr: "issuer_existing_exposure + bank_investment_amount"
+    unit: inr
+  - id: annual_ipo_post
+    label: IPO investments this year after this issue
+    group: exposure
+    expr: "ipo_investment_ytd + bank_investment_amount"
+    unit: inr
+  - id: cme_post
+    label: CME outstanding after this issue
+    group: exposure
+    expr: "cme_outstanding + bank_investment_amount"
+    unit: inr

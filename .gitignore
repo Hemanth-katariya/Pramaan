@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# runtime state: case database, uploaded documents, generated versions, LLM cache and spend log
+data/
+# never commit credentials
+.env
+*.pem
+.aws/
+# demo/deck tooling: node packages and the raw WebM (the MP4 is kept)
+deck/node_modules/
+demo/output/*.webm
+# Office lock files
+~$*

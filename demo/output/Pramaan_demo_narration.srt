@@ -1,0 +1,95 @@
+1
+00:00:00,181 --> 00:00:16,861
+Today, a first draft I P O note is built by hand. Analysts copy numbers from long filings into Excel, check them against policy, and write the note. It is slow, and a single wrong digit can reach the investment committee.
+
+2
+00:00:17,287 --> 00:00:30,367
+Pramaan changes how a number travels. It is located with its page and exact quote, verified and parsed by code, calculated with a live Excel formula, and approved by a person.
+
+3
+00:00:30,787 --> 00:00:43,675
+This is Pramaan, which automates the I P O note and investment working. Its one rule: the AI never writes a number. This demo uses a fully synthetic case.
+
+4
+00:00:44,079 --> 00:00:55,935
+The analyst uploads the data package. Version one, with the Excel working, I C note, exception report and audit trail, is ready in about three seconds.
+
+5
+00:00:56,720 --> 00:01:04,688
+The conclusion is blocked: the policy rule set is still a draft, and Pramaan will not conclude on unapproved rules.
+
+6
+00:01:06,045 --> 00:01:11,301
+Pramaan scores itself against all seven U C 2 evaluation criteria.
+
+7
+00:01:16,824 --> 00:01:21,912
+Every value comes from a page. Let's search for revenue.
+
+8
+00:01:32,526 --> 00:01:42,054
+The R H P page opens with the row highlighted and the value boxed. Code, not the model, converts rupees million to crore.
+
+9
+00:01:55,623 --> 00:02:04,815
+The N S E snapshot and the anchor allocation letter disagree on the anchor shares. Pramaan never picks one silently.
+
+10
+00:02:05,459 --> 00:02:15,059
+It also flags a stale snapshot, a scanned ad awaiting O C R, and a policy ambiguity: profit after tax, or before tax.
+
+11
+00:02:15,521 --> 00:02:22,409
+The analyst resolves the conflict in favour of the allocation letter, and must record a rationale.
+
+12
+00:02:47,708 --> 00:02:56,588
+Now the policy owner. Every rule is tested at every price in the band, at full and half allotment, with its clause.
+
+13
+00:03:12,277 --> 00:03:18,661
+Pramaan solves the largest compliant application in whole lots, and names the binding clause.
+
+14
+00:03:30,057 --> 00:03:37,329
+The analyst regenerates. Decisions are overlays, so the source data is never edited.
+
+15
+00:03:42,899 --> 00:03:49,907
+In the new version, the conflict is resolved, the policy is approved, and the conclusion is complete.
+
+16
+00:03:55,243 --> 00:04:00,931
+Maker checker: the analyst who generated this version has no approve button.
+
+17
+00:04:10,474 --> 00:04:15,250
+The D C M reviewer, who is the checker, approves it with a note.
+
+18
+00:04:32,239 --> 00:04:37,303
+Version history shows exactly what changed between the two versions.
+
+19
+00:04:42,565 --> 00:04:53,605
+In the I C note, every fact and calculation is filled in by code and linked to its source. An AI paragraph with a stray digit is rejected.
+
+20
+00:05:03,309 --> 00:05:08,709
+A read only viewer with public clearance sees confidential values masked.
+
+21
+00:05:14,826 --> 00:05:21,138
+Headroom and the application amount are hidden, and the policy documents cannot be opened.
+
+22
+00:05:30,724 --> 00:05:36,844
+The audit trail is append only and hash chained, and exports for the auditors.
+
+23
+00:05:47,399 --> 00:05:55,511
+After review, every U C 2 criterion is met. Pramaan: every number traceable, every decision logged.
+
+24
+00:05:56,054 --> 00:06:09,758
+To be clear about what is proven. This case is synthetic, and the productivity figure is an estimate. The live A I model and the A W S deployment have not yet been run.

@@ -1,0 +1,782 @@
+# Field catalogue: the mandatory fields Pramaan extracts.
+# kind: number | text | date | rating | enum | list
+# unit (canonical dimension): inr | inr_per_share | shares | pct | count | ratio | none
+#   inr values are stored in rupees; pct values as fractions (0.25 = 25%).
+# find: labels used by the deterministic extractor and the section router.
+#   A string means "line starts with this label, take numeric token 0".
+#   {text, index, loose, anywhere} overrides: index = which numeric token after the label,
+#   loose = allow words between label and number, anywhere = label may appear mid-line.
+# sources: document types allowed to supply the field (ranked by settings.source_hierarchy).
+# periodic: one value per financial period (see case periods).
+
+rhp_sections:     # running-header titles used to map RHP pages to sections
+  - SUMMARY OF THE OFFER DOCUMENT
+  - RISK FACTORS
+  - THE OFFER
+  - GENERAL INFORMATION
+  - CAPITAL STRUCTURE
+  - OBJECTS OF THE OFFER
+  - BASIS FOR OFFER PRICE
+  - INDUSTRY OVERVIEW
+  - OUR BUSINESS
+  - OUR PROMOTERS AND PROMOTER GROUP
+  - RESTATED FINANCIAL INFORMATION
+  - OTHER FINANCIAL INFORMATION
+  - MANAGEMENT'S DISCUSSION AND ANALYSIS
+  - OFFER STRUCTURE
+  - OFFER PROCEDURE
+
+fields:
+  # ---------------- Issuer ----------------
+  - id: company_name
+    label: Name of the issuer
+    group: issuer
+    kind: text
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [COVER]
+    find: ["Name of the Company"]
+    description: Full legal name of the issuer company.
+
+  - id: cin
+    label: Corporate Identity Number
+    group: issuer
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: ["Corporate Identity Number"]
+    description: CIN of the issuer.
+
+  - id: incorporation_date
+    label: Date of incorporation
+    group: issuer
+    kind: date
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: ["Date of Incorporation"]
+    description: Date the issuer was incorporated.
+
+  - id: registered_office
+    label: Registered office
+    group: issuer
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: ["Registered Office"]
+    description: Registered office address.
+
+  - id: promoters
+    label: Promoters
+    group: issuer
+    kind: text
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [COVER, OUR PROMOTERS AND PROMOTER GROUP]
+    find: ["Promoters:"]
+    description: Names of the promoters of the issuer.
+
+  - id: industry_sector
+    label: Industry / sector
+    group: issuer
+    kind: text
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [SUMMARY OF THE OFFER DOCUMENT, INDUSTRY OVERVIEW]
+    find: ["Industry:"]
+    description: Industry or sector in which the issuer operates.
+
+  - id: business_overview
+    label: Business overview
+    group: issuer
+    kind: text
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [SUMMARY OF THE OFFER DOCUMENT, OUR BUSINESS]
+    find: ["Business Overview"]
+    max_lines: 4
+    description: Short description of the issuer's primary business, quoted from the RHP.
+
+  # ---------------- Issue ----------------
+  - id: issue_type
+    label: Issue type (Mainboard / SME)
+    group: issue
+    kind: enum
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [COVER, THE OFFER, GENERAL INFORMATION]
+    find: [{text: "Main Board", anywhere: true}, {text: "SME Platform", anywhere: true}, {text: "SME Exchange", anywhere: true}]
+    enum_map: {"main board": MAINBOARD, "sme platform": SME, "sme exchange": SME}
+    description: Whether the equity shares are to be listed on the Main Board (MAINBOARD) or an SME platform (SME).
+
+  - id: listing_exchanges
+    label: Proposed listing
+    group: issue
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: [{text: "proposed to be listed on", anywhere: true}]
+    description: Stock exchanges on which the shares are proposed to be listed.
+
+  - id: face_value
+    label: Face value per share
+    group: issue
+    kind: number
+    unit: inr_per_share
+    criticality: critical
+    sources: [RHP, EXCHANGE_FILING]
+    sections: [THE OFFER, COVER]
+    find: ["Face value"]
+    description: Face value of each equity share in rupees.
+
+  - id: price_band_low
+    label: Price band - floor price
+    group: issue
+    kind: number
+    unit: inr_per_share
+    criticality: critical
+    sources: [RHP, ISSUER_AD, EXCHANGE_FILING]
+    sections: [COVER, THE OFFER]
+    find: [{text: "Price Band", index: 0}, {text: "Floor Price", index: 0}]
+    description: Lower end of the price band, rupees per share.
+
+  - id: price_band_high
+    label: Price band - cap price
+    group: issue
+    kind: number
+    unit: inr_per_share
+    criticality: critical
+    sources: [RHP, ISSUER_AD, EXCHANGE_FILING]
+    sections: [COVER, THE OFFER]
+    find: [{text: "Price Band", index: 1}, {text: "Cap Price", index: 0}]
+    description: Upper end of the price band (cap price), rupees per share.
+
+  - id: fresh_issue_amount
+    label: Fresh issue size
+    group: issue
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [RHP, EXCHANGE_FILING]
+    sections: [THE OFFER, SUMMARY OF THE OFFER DOCUMENT]
+    find: [{text: "Fresh Issue", loose: true}]
+    description: Aggregate amount of the fresh issue of equity shares.
+
+  - id: ofs_shares
+    label: Offer for sale (shares)
+    group: issue
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [RHP]
+    sections: [THE OFFER]
+    find: [{text: "Offer for Sale", loose: true}]
+    description: Number of equity shares offered for sale by selling shareholders.
+
+  - id: pre_issue_shares
+    label: Equity shares outstanding before the issue
+    group: issue
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [RHP]
+    sections: [THE OFFER, CAPITAL STRUCTURE]
+    find: ["Equity Shares outstanding prior to the Offer"]
+    description: Number of equity shares outstanding prior to the offer.
+
+  - id: promoter_pre_issue_shares
+    label: Promoter shares before the issue
+    group: issue
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [RHP]
+    sections: [CAPITAL STRUCTURE]
+    find: ["Equity Shares held by the Promoters prior to the Offer"]
+    description: Equity shares held by the promoters and promoter group before the offer.
+
+  - id: promoter_ofs_shares
+    label: Promoter shares offered for sale
+    group: issue
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [RHP]
+    sections: [CAPITAL STRUCTURE]
+    find: ["Equity Shares offered by the Promoter Selling Shareholders"]
+    description: Equity shares the promoter selling shareholders offer in the offer for sale.
+
+  - id: min_bid_lot
+    label: Minimum bid lot (shares)
+    group: issue
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [RHP, ISSUER_AD, EXCHANGE_FILING]
+    sections: [OFFER STRUCTURE, COVER]
+    find: ["Minimum Bid Quantity", "Minimum Bid"]
+    description: Minimum bid lot size in equity shares.
+
+  - id: qib_portion_pct
+    label: QIB portion
+    group: issue
+    kind: number
+    unit: pct
+    criticality: non_critical
+    sources: [RHP]
+    sections: [THE OFFER, OFFER STRUCTURE]
+    find: [{text: "QIB Portion", loose: true}]
+    description: Share of the net offer reserved for QIBs.
+
+  - id: nii_portion_pct
+    label: Non-institutional portion
+    group: issue
+    kind: number
+    unit: pct
+    criticality: non_critical
+    sources: [RHP]
+    sections: [THE OFFER, OFFER STRUCTURE]
+    find: [{text: "Non-Institutional Portion", loose: true}]
+    description: Share of the net offer for non-institutional investors.
+
+  - id: retail_portion_pct
+    label: Retail portion
+    group: issue
+    kind: number
+    unit: pct
+    criticality: non_critical
+    sources: [RHP]
+    sections: [THE OFFER, OFFER STRUCTURE]
+    find: [{text: "Retail Portion", loose: true}]
+    description: Share of the net offer for retail individual investors.
+
+  - id: bid_open_date
+    label: Bid/offer opening date
+    group: issue
+    kind: date
+    unit: none
+    criticality: critical
+    sources: [RHP, ISSUER_AD, EXCHANGE_FILING]
+    sections: [COVER]
+    find: ["Bid/Offer Opens On"]
+    description: Date the bid/offer opens.
+
+  - id: bid_close_date
+    label: Bid/offer closing date
+    group: issue
+    kind: date
+    unit: none
+    criticality: critical
+    sources: [RHP, ISSUER_AD, EXCHANGE_FILING]
+    sections: [COVER]
+    find: ["Bid/Offer Closes On"]
+    description: Date the bid/offer closes.
+
+  - id: anchor_bid_date
+    label: Anchor investor bidding date
+    group: issue
+    kind: date
+    unit: none
+    criticality: non_critical
+    sources: [RHP, EXCHANGE_FILING]
+    sections: [COVER]
+    find: ["Anchor Investor Bidding Date"]
+    description: Anchor investor bidding date.
+
+  - id: brlms
+    label: Book running lead managers
+    group: issue
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: ["Book Running Lead Managers"]
+    description: Names of the book running lead managers.
+
+  - id: registrar
+    label: Registrar to the offer
+    group: issue
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [COVER, GENERAL INFORMATION]
+    find: ["Registrar to the Offer"]
+    description: Registrar to the offer.
+
+  - id: objects_of_issue
+    label: Objects of the issue
+    group: objects
+    kind: list
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [OBJECTS OF THE OFFER]
+    find: ["Objects of the Fresh Issue"]
+    list_stop: ["Total"]
+    description: Each object of the fresh issue with the amount proposed to be used.
+
+  - id: objects_total
+    label: Total proceeds deployed across objects
+    group: objects
+    kind: number
+    unit: inr
+    criticality: non_critical
+    sources: [RHP]
+    sections: [OBJECTS OF THE OFFER]
+    find: ["Total gross proceeds from the Fresh Issue"]
+    description: Total of the amounts allocated to the objects of the fresh issue.
+
+  # ---------------- Financials (restated, per period) ----------------
+  - id: revenue_from_operations
+    label: Revenue from operations
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION, SUMMARY OF THE OFFER DOCUMENT]
+    find: ["Revenue from operations"]
+    description: Restated revenue from operations.
+
+  - id: other_income
+    label: Other income
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Other income"]
+    description: Restated other income.
+
+  - id: total_income
+    label: Total income
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Total income"]
+    description: Restated total income.
+
+  - id: ebitda
+    label: EBITDA
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [OTHER FINANCIAL INFORMATION, MANAGEMENT'S DISCUSSION AND ANALYSIS]
+    find: ["EBITDA"]
+    description: EBITDA as reported in the RHP.
+
+  - id: pbt
+    label: Profit before tax
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Profit before tax", "Restated profit before tax"]
+    description: Restated profit before tax.
+
+  - id: pat
+    label: Profit after tax
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Restated profit for the period/year", "Restated profit for the year", "Profit for the period/year", "Profit after tax"]
+    description: Restated profit after tax for the period or year.
+
+  - id: net_worth
+    label: Net worth (total equity)
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION, OTHER FINANCIAL INFORMATION]
+    find: ["Total equity (Net worth)", "Net worth"]
+    description: Restated net worth / total equity.
+
+  - id: total_borrowings
+    label: Total borrowings
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Total borrowings"]
+    description: Total borrowings (current and non-current).
+
+  - id: cash_and_equivalents
+    label: Cash and cash equivalents
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Cash and cash equivalents"]
+    description: Cash and cash equivalents.
+
+  - id: total_liabilities
+    label: Total liabilities
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Total liabilities"]
+    description: Total liabilities.
+
+  - id: total_assets
+    label: Total assets
+    group: financial
+    kind: number
+    unit: inr
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION]
+    find: ["Total assets"]
+    description: Total assets.
+
+  - id: eps_basic
+    label: Basic EPS
+    group: financial
+    kind: number
+    unit: inr_per_share
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION, BASIS FOR OFFER PRICE]
+    find: ["Basic EPS"]
+    description: Basic earnings per share in rupees (stub periods not annualised).
+
+  - id: eps_diluted
+    label: Diluted EPS
+    group: financial
+    kind: number
+    unit: inr_per_share
+    periodic: true
+    criticality: critical
+    sources: [RHP]
+    sections: [RESTATED FINANCIAL INFORMATION, BASIS FOR OFFER PRICE]
+    find: ["Diluted EPS"]
+    description: Diluted earnings per share in rupees (stub periods not annualised).
+
+  - id: ronw_reported
+    label: Return on net worth (as reported)
+    group: financial
+    kind: number
+    unit: pct
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [OTHER FINANCIAL INFORMATION, BASIS FOR OFFER PRICE]
+    find: ["Return on Net Worth"]
+    description: Return on net worth as reported in the RHP, percent.
+
+  - id: nav_per_share
+    label: Net asset value per share
+    group: financial
+    kind: number
+    unit: inr_per_share
+    periodic: true
+    criticality: non_critical
+    sources: [RHP]
+    sections: [OTHER FINANCIAL INFORMATION, BASIS FOR OFFER PRICE]
+    find: ["Net Asset Value per Equity Share"]
+    description: Net asset value per equity share in rupees.
+
+  # ---------------- Valuation ----------------
+  - id: industry_pe_high
+    label: Industry P/E - highest
+    group: valuation
+    kind: number
+    unit: ratio
+    criticality: non_critical
+    sources: [RHP]
+    sections: [BASIS FOR OFFER PRICE]
+    find: ["Industry P/E - Highest"]
+    description: Highest P/E among listed industry peers.
+
+  - id: industry_pe_low
+    label: Industry P/E - lowest
+    group: valuation
+    kind: number
+    unit: ratio
+    criticality: non_critical
+    sources: [RHP]
+    sections: [BASIS FOR OFFER PRICE]
+    find: ["Industry P/E - Lowest"]
+    description: Lowest P/E among listed industry peers.
+
+  - id: industry_pe_average
+    label: Industry P/E - average
+    group: valuation
+    kind: number
+    unit: ratio
+    criticality: critical
+    sources: [RHP]
+    sections: [BASIS FOR OFFER PRICE]
+    find: ["Industry P/E - Average"]
+    description: Average P/E of listed industry peers.
+
+  # ---------------- Market / rating ----------------
+  - id: issuer_rating
+    label: Issuer long-term credit rating
+    group: market
+    kind: rating
+    unit: none
+    criticality: critical
+    sources: [RATING_RATIONALE]
+    sections: []
+    find: ["Long Term Rating", "Long-term rating"]
+    description: Long-term credit rating of the issuer with outlook, e.g. "A- (Stable)".
+
+  # ---------------- Risk ----------------
+  - id: top_risk_factors
+    label: Key internal risk factors
+    group: risk
+    kind: list
+    unit: none
+    criticality: critical
+    sources: [RHP]
+    sections: [RISK FACTORS]
+    find: ["INTERNAL RISK FACTORS"]
+    max_items: 8
+    description: The most material internal risk factors, each quoted from the RHP.
+
+  - id: key_strengths
+    label: Competitive strengths
+    group: risk
+    kind: list
+    unit: none
+    criticality: non_critical
+    sources: [RHP]
+    sections: [OUR BUSINESS]
+    find: ["Our Strengths"]
+    max_items: 8
+    description: The issuer's stated competitive strengths, each quoted from the RHP.
+
+  # ---------------- Anchor ----------------
+  - id: anchor_price
+    label: Anchor allocation price
+    group: anchor
+    kind: number
+    unit: inr_per_share
+    criticality: critical
+    sources: [ANCHOR_FILING, EXCHANGE_FILING]
+    sections: []
+    find: ["Anchor Investor Allocation Price"]
+    description: Price per share at which anchor investors were allocated shares.
+
+  - id: anchor_shares_allotted
+    label: Shares allocated to anchor investors
+    group: anchor
+    kind: number
+    unit: shares
+    criticality: critical
+    sources: [ANCHOR_FILING, EXCHANGE_FILING]
+    sections: []
+    find: ["Total Equity Shares allocated to Anchor Investors"]
+    description: Total equity shares allocated to anchor investors.
+
+  - id: anchor_amount
+    label: Amount allocated to anchor investors
+    group: anchor
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [ANCHOR_FILING]
+    sections: []
+    find: ["Total amount allocated to Anchor Investors"]
+    description: Aggregate amount raised from anchor investors.
+
+  - id: anchor_investor_count
+    label: Number of anchor investors
+    group: anchor
+    kind: number
+    unit: count
+    criticality: non_critical
+    sources: [ANCHOR_FILING]
+    sections: []
+    find: ["Number of Anchor Investors"]
+    description: Number of anchor investors allocated shares.
+
+  - id: anchor_mf_shares
+    label: Anchor shares allocated to domestic mutual funds
+    group: anchor
+    kind: number
+    unit: shares
+    criticality: non_critical
+    sources: [ANCHOR_FILING]
+    sections: []
+    find: ["Equity Shares allocated to domestic Mutual Funds"]
+    description: Anchor shares allocated to domestic mutual funds.
+
+  - id: anchor_allocations
+    label: Anchor allocation by investor
+    group: anchor
+    kind: list
+    unit: none
+    criticality: non_critical
+    sources: [ANCHOR_FILING]
+    sections: []
+    find: ["Allocation to Anchor Investors"]
+    list_stop: ["Total"]
+    max_items: 20
+    description: Each anchor investor with shares allocated.
+
+  - id: anchor_lock_in
+    label: Anchor lock-in terms
+    group: anchor
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [ANCHOR_FILING, RHP]
+    sections: [OFFER PROCEDURE]
+    find: ["Lock-in for Anchor Investors"]
+    description: Lock-in period applicable to anchor allocations.
+
+  # ---------------- Internal: capital market exposure (redacted CME summary) ----------------
+  - id: cme_as_of_date
+    label: CME summary date
+    group: internal
+    kind: date
+    unit: none
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["CME summary as on"]
+    description: Date of the capital market exposure summary.
+
+  - id: cme_limit
+    label: Overall CME limit
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["Overall CME limit"]
+    description: Overall capital market exposure limit.
+
+  - id: cme_outstanding
+    label: CME outstanding
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["CME outstanding"]
+    description: Capital market exposure outstanding.
+
+  - id: annual_ipo_limit
+    label: Annual IPO investment limit
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY, POLICY]
+    sections: []
+    find: ["Annual limit for IPO investments"]
+    description: Annual limit for IPO investments.
+
+  - id: ipo_investment_ytd
+    label: IPO investments made this year
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["IPO investments made during the year (YTD)"]
+    description: IPO investments already made in the current financial year.
+
+  - id: issuer_limit
+    label: Single issuer equity limit
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY, POLICY]
+    sections: []
+    find: ["Single issuer equity investment limit"]
+    description: Maximum equity investment in a single issuer.
+
+  - id: issuer_existing_exposure
+    label: Existing exposure to the issuer
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["Existing exposure to the issuer"]
+    description: Bank's existing exposure to the issuer or its group.
+
+  - id: industry_group_name
+    label: Industry / group classification
+    group: internal
+    kind: text
+    unit: none
+    criticality: non_critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["Industry/group classification"]
+    description: Industry/group bucket used for the allotment concentration limit.
+
+  - id: industry_group_exposure
+    label: Existing IPO allotments in the industry/group
+    group: internal
+    kind: number
+    unit: inr
+    criticality: critical
+    sources: [CME_SUMMARY]
+    sections: []
+    find: ["Industry/group existing IPO allotments"]
+    description: Existing IPO allotments held in the same industry/group.
+
+# Values supplied by the reviewer rather than extracted (recorded in the audit log).
+case_inputs:
+  - id: proposed_application_amount
+    label: Proposed application amount (at cap price)
+    group: internal
+    unit: inr
+    criticality: critical
+    description: Amount the DCM desk proposes to apply for, at the cap price. Entered by the analyst.

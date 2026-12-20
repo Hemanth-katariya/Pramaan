@@ -1,0 +1,58 @@
+[
+  {
+    "file": "PDI_RHP_SYNTHETIC.pdf",
+    "doc_type": "RHP",
+    "version_date": "2026-10-07",
+    "source_owner": "Issuer / BRLMs (public)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "PDI_Anchor_Allocation_SYNTHETIC.pdf",
+    "doc_type": "ANCHOR_FILING",
+    "version_date": "2026-10-14",
+    "source_owner": "Issuer (exchange filing)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "NSE_Issue_Information_SYNTHETIC.json",
+    "doc_type": "EXCHANGE_FILING",
+    "version_date": "2026-10-10",
+    "source_owner": "NSE (public snapshot)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "NSE_Post_Anchor_Parameters_SYNTHETIC.json",
+    "doc_type": "EXCHANGE_FILING",
+    "version_date": "2026-10-14",
+    "source_owner": "NSE (public snapshot)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "PDI_Rating_Rationale_SYNTHETIC.pdf",
+    "doc_type": "RATING_RATIONALE",
+    "version_date": "2026-09-18",
+    "source_owner": "DemoRatings (fictional)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "PDI_Price_Band_Ad_FE_SYNTHETIC.pdf",
+    "doc_type": "ISSUER_AD",
+    "version_date": "2026-10-12",
+    "source_owner": "Issuer (newspaper advertisement)",
+    "confidentiality": "PUBLIC"
+  },
+  {
+    "file": "Investment_Policy_Extract_SYNTHETIC.pdf",
+    "doc_type": "POLICY",
+    "version_date": "2026-04-01",
+    "source_owner": "Bank Treasury (redacted)",
+    "confidentiality": "CONFIDENTIAL"
+  },
+  {
+    "file": "CME_Summary_30Sep2026_SYNTHETIC.xlsx",
+    "doc_type": "CME_SUMMARY",
+    "version_date": "2026-09-30",
+    "source_owner": "Bank Treasury (redacted)",
+    "confidentiality": "CONFIDENTIAL"
+  }
+]

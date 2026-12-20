@@ -1,0 +1,116 @@
+# IC note template. Reusable across Mainboard and SME IPOs.
+# Every number in narrative text must come from a slot:
+#   {{fact:field_id}}  {{fact:field_id@FY2026}}  {{fact:field_id@latest}}
+#   {{calc:metric_id}} {{calc:metric_id@latest}} {{calc:metric_id@low}} {{calc:metric_id@high}}
+#   {{period:latest}}  {{period:first}}
+# 'template' is the deterministic narrative used offline and as the fallback whenever an
+# AI-written paragraph fails the number-lock check.
+
+template_id: IC-NOTE-IPO-STD
+version: "1.0"
+title: Investment Committee Note - IPO Investment (Draft)
+
+variants:
+  MAINBOARD: {exclude_sections: []}
+  SME: {exclude_sections: [anchor_assessment], note: "SME IPO: anchor book and Mainboard eligibility tests may not apply."}
+
+sections:
+  - id: executive_summary
+    title: Executive Summary
+    facts: [company_name, industry_sector, issue_type, price_band_low, price_band_high, fresh_issue_amount, ofs_shares, min_bid_lot, bid_open_date, bid_close_date, issuer_rating]
+    metrics: [post_issue_mcap, total_issue_size, pe_ratio]
+    narrative:
+      guidance: "Summarise the issuer, the offer and its valuation in 3-4 sentences for an investment committee. Neutral tone. No recommendation."
+      template: >-
+        {{fact:company_name}} operates in {{fact:industry_sector}}. The offer comprises a fresh issue of
+        {{fact:fresh_issue_amount}} and an offer for sale of {{fact:ofs_shares}} equity shares at a price band of
+        {{fact:price_band_low}} to {{fact:price_band_high}} per share, with bidding from {{fact:bid_open_date}} to
+        {{fact:bid_close_date}}. Post-issue market capitalisation is {{calc:post_issue_mcap@low}} at the floor price
+        and {{calc:post_issue_mcap@high}} at the cap price, implying a P/E of {{calc:pe_ratio@low}} to
+        {{calc:pe_ratio@high}} on {{period:latest}} diluted EPS. The issuer is rated {{fact:issuer_rating}}.
+
+  - id: company_profile
+    title: Company and Industry Profile
+    facts: [company_name, cin, incorporation_date, registered_office, promoters, industry_sector, business_overview]
+    narrative:
+      guidance: "Describe the business and its industry using only the facts given."
+      template: >-
+        {{fact:company_name}} was incorporated on {{fact:incorporation_date}} and is promoted by {{fact:promoters}}.
+        It operates in {{fact:industry_sector}}. Business overview as stated in the RHP: {{fact:business_overview}}
+
+  - id: issue_details
+    title: Issue Details
+    facts: [issue_type, face_value, price_band_low, price_band_high, min_bid_lot, fresh_issue_amount, ofs_shares, pre_issue_shares, qib_portion_pct, nii_portion_pct, retail_portion_pct, bid_open_date, bid_close_date, anchor_bid_date, listing_exchanges, brlms, registrar, objects_of_issue]
+    metrics: [fresh_issue_shares, post_issue_shares, total_issue_size, promoter_post_holding, post_issue_free_float]
+    narrative:
+      guidance: "Explain the offer structure and the use of proceeds."
+      template: >-
+        The fresh issue of {{fact:fresh_issue_amount}} translates into {{calc:fresh_issue_shares@high}} shares at the cap
+        price ({{calc:fresh_issue_shares@low}} at the floor), taking post-issue capital to between
+        {{calc:post_issue_shares@high}} and {{calc:post_issue_shares@low}} shares. Promoter holding falls to
+        {{calc:promoter_post_holding@high}} at the cap price.
+
+  - id: financial_analysis
+    title: Financial Analysis
+    periodic_facts: [revenue_from_operations, total_income, ebitda, pat, net_worth, total_borrowings, eps_diluted]
+    periodic_metrics: [revenue_growth, ebitda_margin, pat_margin, ronw_computed, debt_equity]
+    metrics: [revenue_cagr]
+    narrative:
+      guidance: "Comment on growth, margins, returns and leverage. Mention any non-comparable stub period."
+      template: >-
+        Revenue from operations was {{fact:revenue_from_operations@latest}} in {{period:latest}}, a compound annual growth
+        of {{calc:revenue_cagr}} since {{period:first}}. EBITDA margin was {{calc:ebitda_margin@latest}} and PAT margin
+        {{calc:pat_margin@latest}} in {{period:latest}}, with return on net worth of {{calc:ronw_computed@latest}} and
+        debt to equity of {{calc:debt_equity@latest}}.
+
+  - id: strengths
+    title: Key Strengths
+    facts: [key_strengths]
+    narrative:
+      guidance: "Summarise the strengths as stated by the issuer."
+      template: "The issuer's stated competitive strengths are listed below, as quoted from the RHP."
+
+  - id: risks
+    title: Key Risks
+    facts: [top_risk_factors]
+    narrative:
+      guidance: "Summarise the most material risks."
+      template: "The most material internal risk factors disclosed in the RHP are listed below."
+
+  - id: valuation
+    title: Valuation
+    facts: [industry_pe_average, industry_pe_high, industry_pe_low]
+    metrics: [pe_ratio, pb_ratio, ev_ebitda, mcap_revenue, pe_vs_industry]
+    narrative:
+      guidance: "Compare the issue valuation with the industry P/E range."
+      template: >-
+        At the cap price the issue is valued at {{calc:pe_ratio@high}} times {{period:latest}} diluted EPS against an
+        industry average P/E of {{fact:industry_pe_average}} (range {{fact:industry_pe_low}} to
+        {{fact:industry_pe_high}}), a premium (discount) of {{calc:pe_vs_industry@high}}. P/B is {{calc:pb_ratio@high}}
+        and EV/EBITDA {{calc:ev_ebitda@high}}.
+
+  - id: anchor_assessment
+    title: Anchor Book Assessment
+    facts: [anchor_price, anchor_shares_allotted, anchor_amount, anchor_investor_count, anchor_mf_shares, anchor_allocations]
+    metrics: [anchor_pct_of_offer, anchor_mf_share]
+    narrative:
+      guidance: "Assess the depth and quality of the anchor book."
+      template: >-
+        {{fact:anchor_investor_count}} anchor investors were allocated {{fact:anchor_shares_allotted}} shares at
+        {{fact:anchor_price}}, aggregating {{fact:anchor_amount}} and representing {{calc:anchor_pct_of_offer@high}} of the
+        offer at the cap price. Domestic mutual funds took {{calc:anchor_mf_share}} of the anchor book.
+
+  - id: compliance_status
+    title: Investment Policy Compliance
+    compliance: true
+    facts: [cme_as_of_date, issuer_limit, annual_ipo_limit, cme_limit, industry_group_exposure]
+    metrics: [bank_shares_applied, bank_holding_pct, industry_group_exposure_post]
+
+  - id: recommendation
+    title: Recommendation (to be completed by the reviewer and the Committee)
+    recommendation_fields:
+      - "DCM recommendation (Apply / Do not apply / Apply with conditions)"
+      - "Proposed application amount and bid price"
+      - "Conditions and monitoring requirements"
+      - "Investment Committee decision"
+      - "Signatures and date"

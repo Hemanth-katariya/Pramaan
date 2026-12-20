@@ -1,0 +1,15 @@
+{
+  "source": "NSE public issue information page (synthetic snapshot)",
+  "source_url": "https://www.nseindia.com/ (synthetic)",
+  "retrieved_at": "2026-10-10T09:00:00+05:30",
+  "fields": {
+    "Company": "Pramaan Demo Instruments Limited",
+    "Price Band": "Rs 412 - Rs 433",
+    "Face value": "Rs 2",
+    "Minimum Bid Quantity": "34",
+    "Bid/Offer Opens On": "15-Oct-2026",
+    "Bid/Offer Closes On": "19-Oct-2026",
+    "Anchor Investor Bidding Date": "14-Oct-2026",
+    "Fresh Issue": "Rs 400.00 crore"
+  }
+}

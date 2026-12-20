@@ -1,0 +1,47 @@
+# Productivity method (UC2 criterion: >= 60% reduction in first-draft preparation time).
+#
+# Two baselines, used in this order:
+#   1. A TIMED manual baseline entered in the case settings (baseline_manual_minutes).
+#      This is the real measurement and always wins.
+#   2. Otherwise, the task model below. Its per-unit minutes are PLANNING ASSUMPTIONS,
+#      not measurements. They are shown as "estimate" everywhere, and must be replaced
+#      by a timed first draft with the DCM team.
+#
+# Assisted time = machine run time + reviewer active time.
+#   Reviewer active time is measured from the audit log: the gaps between consecutive human
+#   actions from the first generated version to the first approval, each gap capped at
+#   idle_cap_minutes so that a coffee break is not counted.
+#   Before an approval exists, reviewer time is estimated per open exception plus a fixed
+#   read-through of the draft note.
+
+manual_task_model:
+  - id: key_fields
+    task: Locate each field in the RHP / filings and key it into the Working
+    per: field_instances
+    minutes_per_unit: 3
+  - id: cross_check
+    task: Cross-check fields that appear in more than one source
+    per: multi_source_fields
+    minutes_per_unit: 2
+  - id: build_formulas
+    task: Build and check each Working calculation (per metric result)
+    per: metric_results
+    minutes_per_unit: 1.5
+  - id: policy_tests
+    task: Test each investment-policy limit across price band and allotment scenarios
+    per: policy_rules
+    minutes_per_unit: 12
+  - id: draft_sections
+    task: Draft each IC-note section
+    per: note_sections
+    minutes_per_unit: 20
+  - id: exception_pack
+    task: Compile open points / exception list and the sign-off pack
+    per: fixed
+    minutes_per_unit: 45
+
+assisted_estimate:
+  minutes_per_open_exception: 4
+  note_read_through_minutes: 25
+
+idle_cap_minutes: 15

@@ -1,0 +1,14 @@
+services:
+  pramaan:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]   # bind to localhost; reach it through an SSH tunnel or SSM port forwarding
+    volumes:
+      - pramaan-data:/data
+      - ${HOME}/.aws:/home/pramaan/.aws:ro   # SSO profile cache (aws sso login), only when Bedrock is enabled
+    environment:
+      PRAMAAN_LLM_PROVIDER: ${PRAMAAN_LLM_PROVIDER:-none}
+      AWS_PROFILE: ${AWS_PROFILE:-}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      PRAMAAN_LLM_BUDGET_USD: ${PRAMAAN_LLM_BUDGET_USD:-25}
+volumes:
+  pramaan-data:

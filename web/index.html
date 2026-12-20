@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pramaan — IPO Note Workbench</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark">प्र</span><div><b>Pramaan</b><small>IPO Note &amp; Investment Working</small></div></div>
+  <div class="ctx">
+    <label>Case <select id="caseSel"></select></label>
+    <label>Version <select id="verSel"></select></label>
+    <span id="verStatus" class="chip"></span>
+    <button id="runBtn" class="primary">Regenerate</button>
+    <span id="jobStatus" class="muted"></span>
+  </div>
+  <div class="who">
+    <span id="llmChip" class="chip"></span>
+    <label>User <select id="userSel"></select></label>
+    <span id="roleChip" class="chip"></span>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="tabs">
+    <a data-tab="overview" class="active">Overview</a>
+    <a data-tab="documents">Documents</a>
+    <a data-tab="fields">Fields &amp; evidence</a>
+    <a data-tab="exceptions">Exceptions <span id="excCount" class="badge"></span></a>
+    <a data-tab="calcs">Calculations</a>
+    <a data-tab="compliance">Policy compliance</a>
+    <a data-tab="note">IC note draft</a>
+    <a data-tab="outputs">Outputs &amp; approval</a>
+    <a data-tab="audit">Audit trail</a>
+    <div class="sidefoot">
+      <button id="newCaseBtn" class="ghost">+ New case</button>
+      <p class="muted small">Every number comes from code and links to a page. AI drafts the narrative only, and it never writes digits.</p>
+    </div>
+  </nav>
+  <main id="main"></main>
+  <aside id="drawer" class="drawer hidden">
+    <div class="drawer-head"><b id="drawerTitle"></b><button class="ghost" id="drawerClose">✕</button></div>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-box"><div id="modalBody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
